@@ -1,7 +1,7 @@
 # IoT12-hardware
-Schematic and PCB files of the IoT12 solder iron temperature controller for T12 tips.
+Schematic and PCB files of the IoT12, a soldering iron temperature controller for T12 tips.
 
-My [Kicad library](https://github.com/atoomnetmarc/ATOOMNETKICAD) is used in this project.
+This project uses my [KiCad library](https://github.com/atoomnetmarc/ATOOMNETKICAD).
 
 ## [Control Board](Control%20Board/README.md)
 ![](Control%20Board/IoT12%20Control%20Board-no%20modules.jpg)

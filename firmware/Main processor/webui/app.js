@@ -452,7 +452,7 @@ $("unit-save").addEventListener("click", async () => {
     activeUnitId = id;
     loadDevice();
   } catch (error) {
-    status.textContent = "Saving failed.";
+    status.textContent = "Not saved. Try again.";
     status.className = "error";
   } finally {
     button.disabled = false;
@@ -525,7 +525,7 @@ $("regenerate").addEventListener("click", async () => {
   status.className = "";
   output.classList.add("hidden");
   button.disabled = true;
-  button.textContent = "Regenerating...";
+  button.textContent = "Creating...";
 
   try {
     const res = await fetch("/api/regenerate", { method: "POST" });
@@ -537,17 +537,17 @@ $("regenerate").addEventListener("click", async () => {
       throw new Error("regenerate failed");
     }
     const result = await res.json();
-    output.textContent = "New AP password: " + result.password + " (shown once)";
+    output.textContent = "New AP password: " + result.password + " (write it down, it is shown only once)";
     output.classList.remove("hidden");
     status.textContent = "Password changed. Other browsers are locked out.";
     status.className = "ok";
     unlocked = true;
   } catch (error) {
-    status.textContent = "Regenerate failed.";
+    status.textContent = "Could not create a new password. Try again.";
     status.className = "error";
   } finally {
     button.disabled = false;
-    button.textContent = "Regenerate AP password";
+    button.textContent = "Create new AP password";
     applyAccess();
   }
 });
@@ -589,7 +589,7 @@ $("wifi-form").addEventListener("submit", async (event) => {
     status.textContent = "Saved. The portal stops and the device connects.";
     status.className = "ok";
   } catch (error) {
-    status.textContent = "Saving failed.";
+    status.textContent = "Not saved. Try again.";
     status.className = "error";
     button.disabled = false;
     button.textContent = "Save and connect";
@@ -624,12 +624,12 @@ $("ota-upload").addEventListener("click", () => {
 
   xhr.onload = () => {
     if (xhr.status === 200) {
-      status.textContent = "Upload success, rebooting...";
+      status.textContent = "Upload complete. The device restarts.";
       status.className = "ok";
     } else if (xhr.status === 401) {
       unlocked = false;
       applyAccess();
-      status.textContent = "Locked. Unlock first.";
+      status.textContent = "The page is locked. Unlock it under Access.";
       status.className = "error";
       button.disabled = false;
     } else {
@@ -640,7 +640,7 @@ $("ota-upload").addEventListener("click", () => {
   };
 
   xhr.onerror = () => {
-    status.textContent = "Upload error.";
+    status.textContent = "Upload failed. Check the connection and try again.";
     status.className = "error";
     button.disabled = false;
   };

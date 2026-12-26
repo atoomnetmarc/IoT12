@@ -128,6 +128,6 @@ namespace {
 
 namespace setting_commands {
     void registerCommands(cli::SerialCli &cli) {
-        cli.registerCommand({"settings", [&cli](int argc, char **argv) { cmdSettings(cli, argc, argv); }, "dump all keys; settings get <key>; settings set <key> <value>; settings save; settings load; settings defaults yes-really; settings file"});
+        cli.registerCommand({"settings", [&cli](int argc, char **argv) { cmdSettings(cli, argc, argv); }, "show all settings; settings get <key>; settings set <key> <value>; settings save; settings load; settings defaults yes-really; settings file"});
     }
 }

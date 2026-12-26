@@ -34,7 +34,7 @@ float fahrenheit = unit->fromKelvin(373.15f);
 
 `step` is the size of a 10 C step in the unit. `direction` is 1 when the value rises with temperature and -1 for Delisle. `decimals` is the display precision. `common` marks the units that a UI shows first.
 
-Gas mark is a discrete oven dial. The library interpolates linearly between the marks of the published conversion table, and extrapolates with the first or last segment outside the table.
+Gas mark is an oven dial with fixed marks. Between two marks of the published conversion table, the library calculates the value on a straight line. Outside the table, it extends the line of the first or last segment.
 
 ## Adding a unit
 

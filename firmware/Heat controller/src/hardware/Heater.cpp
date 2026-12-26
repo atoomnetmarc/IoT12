@@ -40,10 +40,10 @@ uint32_t adcReadMs = 0;
 uint32_t cycleCount = 0;
 uint32_t lastCycleMs = 0;
 
-float heatingFrequency = 5; // This many times per second go through heating and measure cycle.
+float heatingFrequency = 5; // Heating and measuring cycles per second.
 #define DIV_TCC 1
-uint32_t timeHeatingOffMeasureTempUs = 20000; // You have this long to measure things while heating is off.
-uint32_t timeHeatingCooldownUs = 1000;        // When heater is 100% on, stop heating this many time before going into off state. This is needed because the heating circuitry needs time to turn off before starting measuring off state.
+uint32_t timeHeatingOffMeasureTempUs = 20000; // Time to measure while the heater is off.
+uint32_t timeHeatingCooldownUs = 1000;        // At 100% duty, stop heating this long before the off state. The heating circuit needs this time to turn off before the measurement starts.
 
 uint32_t periodHeatAllowed;
 uint32_t periodHeatDisabled;
@@ -98,7 +98,7 @@ void HeaterClass::init(void) {
 
     // Set clock divider of 1 to generic clock generator 4
     GCLK->GENDIV.reg = GCLK_GENDIV_DIV(DIV_TCC) | // Divide 48 MHz by 1
-                       GCLK_GENDIV_ID(4);         // Apply to GCLK4 4
+                       GCLK_GENDIV_ID(4);         // Apply to GCLK4
     while (GCLK->STATUS.bit.SYNCBUSY)
         ; // Wait for synchronization
 
@@ -117,7 +117,7 @@ void HeaterClass::init(void) {
     while (TCC0->SYNCBUSY.bit.WAVE)
         ; // Wait for synchronization
 
-    // Set the period (the number to count to (TOP) before resetting timer)
+    // Set the period: the count (TOP) at which the timer resets
     TCC0->PER.reg = periodHeatAllowed;
     while (TCC0->SYNCBUSY.bit.PER)
         ;
@@ -162,7 +162,7 @@ void TCC0_Handler() {
         static uint8_t state = 0;
 
         if (state == 0) {
-            // Current state is (possible) heating, next state is off for measure.
+            // The heater can be on in this state. The next state is off, to measure.
             if (periodHeatEnabled > 0) {
                 eventHeatOn = true;
             }
@@ -217,7 +217,7 @@ void HeaterClass::loop(void) {
     if (eventHeatOn) {
         eventHeatOn = false;
 
-        // Heater must be on long enough to read iron current.
+        // The heater must be on long enough to read the iron current.
         if (heatfactor > 0.2) {
             delayMicroseconds(500);
             vVINHeatOn = readVin();

@@ -45,13 +45,13 @@ void NTC::SetParameters(
   @return Temperature in Kelvin
 */
 float NTC::GetTemperature(float voltage) {
-    // Current though NTC.
+    // Current through the NTC.
     float I = (this->resistorDividerVoltage - voltage) / this->resistorDividerResistance;
 
     // NTC resistance.
     float Rntc = (voltage / I);
 
-    // Apply Steinhart–Hart equation: https://en.wikipedia.org/wiki/Thermistor#B_or_%CE%B2_parameter_equation
+    // Apply Steinhart-Hart equation: https://en.wikipedia.org/wiki/Thermistor#B_or_%CE%B2_parameter_equation
     float temperature = (1 / ((log(Rntc / this->resistorDividerResistance) / this->thermistorBValue) + (1 / this->thermistorTemperature)));
 
     return temperature;

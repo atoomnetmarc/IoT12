@@ -110,7 +110,7 @@ WireMinionClass::WireMinionClass() {
 }
 
 void WireMinionClass::init(void) {
-    // Configure 2nd i2c port as a minion to our master controller.
+    // Configure the second I2C port as a minion of the main processor.
     _minion.begin(I2C_MINION_ADDRESS);
     _minion.onRequest(_requestEvent);
     _minion.onReceive(_receiveEvent);
@@ -173,7 +173,7 @@ void WireMinionClass::receiveEvent(int numBytes) {
         _i2cRegister = _minion.read();
     }
 
-    // Read up to sizeof(_i2cData), ignore the rest.
+    // Store the bytes that fit in _i2cData and ignore the rest.
     _i2cDataSize = 0;
     uint8_t downcounter = (sizeof(_i2cData) - 1);
     while (_minion.available()) {
@@ -191,18 +191,18 @@ void WireMinionClass::receiveEvent(int numBytes) {
     _lastLength = _i2cDataSize;
     _lastTransactionMs = millis();
 
-    // If not data received, do nothing.
+    // Without data there is nothing to write.
     if (_i2cDataSize == 0) {
         return;
     }
 
-    // Shift data to first element in array for easy processing.
+    // Move the data to the start of the array.
     if (downcounter > 0) {
         for (uint8_t i = 0; i < _i2cDataSize; i++) {
             _i2cData[i] = _i2cData[i + downcounter + 1];
         }
 
-        // Erase the remaining bytes for more easy debugging
+        // Clear the remaining bytes to make debugging easier.
         for (uint8_t i = _i2cDataSize; i < sizeof(_i2cData); i++) {
             _i2cData[i] = 0;
         }

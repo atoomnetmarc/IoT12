@@ -2,35 +2,39 @@
 
 # Hi!
 
-This is an attempt at creating a soldering iron controller that uses T12 tips for a soldering iron handle with GX12-5 connector (KSGER FX9501 Handle). The pinout of the GX12-5 connector should match [this table](#control-board-j5-to-gx12-5-connector).
+IoT12 is a soldering iron controller for T12 tips. It works with a soldering iron handle that has a GX12-5 connector (KSGER FX9501 handle). The pinout of the GX12-5 connector must match [this table](#control-board-j5-to-gx12-5-connector).
 
-The name IoT12 is a portmanteau of IoT (because this soldering iron controller is connected to the internet using WiFi) and T12 (the type of soldering iron tip).
+The name IoT12 combines IoT (the controller connects to the internet over WiFi) and T12 (the type of soldering iron tip).
 
-Have a look at the different elements that make up this project:
+The project has these parts:
 
-- [3d models for the case](3d/)
-- [firmware for the heat controller and main processor](firmware/)
-- [schematic and pcb](hardware/)
+- [3D models for the case](3d/)
+- [Firmware for the heat controller and main processor](firmware/)
+- [Schematics and PCBs](hardware/)
 
 # Status
 
 **Experimental and incomplete. Do not replicate yet.**
 
-**You should be present at all times when using this project in case something goes wrong.**
+**Never leave the device unattended while it is switched on. Something can go wrong.**
 
 # Assembly
 
-You will need to 3d print all the parts mentioned in [3d](3d/README.md) directory.
+You need:
 
-You will need the 3 PCBs mentioned in the [hardware](hardware/README.md) directory.
+- all 3D printed parts from the [3d](3d/README.md) directory
+- the 3 PCBs from the [hardware](hardware/README.md) directory
 
 # Cable harness
 
-You need to crimp some JST-XH connectors and an IDC cable. Except for the IDC cable, use a wire diameter that can carry 3A. I used 0.2mm² (24 AWG, RS PRO series stranded tinned copper conductor equipment wire with PVC insulation).
+Make four cables with JST-XH connectors and one ribbon cable with IDC connectors. Use wire that can carry 3A for the JST-XH cables. I used 0.2mm² wire (24 AWG, RS PRO series, stranded tinned copper with PVC insulation).
 
 ## Power supply J2 to power switch
 
-Cut 2 pieces of 14cm (5 33/64 inch) wire and crimp JST-XH pin on 1 end. Then plug into JST-XHP-2 connector. Solder the other end to a 16mm round rocker switch.
+1. Cut 2 wires of 14cm (5 33/64 inch).
+2. Crimp a JST-XH pin on one end of each wire.
+3. Push the pins into a JST-XHP-2 connector.
+4. Solder the other ends to a 16mm round rocker switch.
 
 | Pin   | Description       | Wire color    |
 | --:   | --                | --            |
@@ -41,7 +45,9 @@ Cut 2 pieces of 14cm (5 33/64 inch) wire and crimp JST-XH pin on 1 end. Then plu
 
 ## Power supply J3 to Control Board J4
 
-Cut 4 pieces of 14cm wire and crimp JST-XH pin on both ends. Then plug into JST-XHP-4 connector.
+1. Cut 4 wires of 14cm.
+2. Crimp a JST-XH pin on both ends of each wire.
+3. Push the pins into a JST-XHP-4 connector on each side.
 
 | Pin   | Description   | Wire color    |
 | --:   | --            | --            |
@@ -54,7 +60,10 @@ Cut 4 pieces of 14cm wire and crimp JST-XH pin on both ends. Then plug into JST-
 
 ## Control board J2 to speaker
 
-Cut 2 pieces of 14cm wire and crimp JST-XH pin on 1 end. Then plug into JST-XHP-2 connector. Solder the other end to a 4cm speaker (4 ohm 3 watt)
+1. Cut 2 wires of 14cm.
+2. Crimp a JST-XH pin on one end of each wire.
+3. Push the pins into a JST-XHP-2 connector.
+4. Solder the other ends to a 4cm speaker (4 ohm, 3 watt).
 
 | Pin   | Description       | Wire color    |
 | --:   | --                | --            |
@@ -65,7 +74,10 @@ Cut 2 pieces of 14cm wire and crimp JST-XH pin on 1 end. Then plug into JST-XHP-
 
 ## Control board J5 to GX12-5 connector
 
-Cut 5 pieces of 14cm wire and crimp JST-XH pin on 1 end. Then plug into JST-XHP-52 connector. Solder other end to GX12-5 connector.
+1. Cut 5 wires of 14cm.
+2. Crimp a JST-XH pin on one end of each wire.
+3. Push the pins into a JST-XHP-5 connector.
+4. Solder the other ends to the GX12-5 connector.
 
 | Pin   | Description       | Wire color    |
 | --:   | --                | --            |
@@ -79,53 +91,80 @@ Cut 5 pieces of 14cm wire and crimp JST-XH pin on 1 end. Then plug into JST-XHP-
 
 ## Control board J1 to Display Adapter J1
 
-Cut a 14 cm 14-pin 1.27mm pitch ribbon cable. Crimp a IDC-14 connector on both ends. You should orient both connectors so that one polarizing key points away from the center of the cable and the other points to the center of the cable. Please note that pin 1 of the cable should align with pin 1 on both connectors (indicated by a triangle on the connector).
+1. Cut 14cm of 14-pin ribbon cable with a 1.27mm pitch.
+2. Turn the two IDC-14 connectors so that one polarizing key points away from the center of the cable and the other key points to the center.
+3. Align pin 1 of the cable with pin 1 of both connectors. A triangle on the connector marks pin 1.
+4. Crimp the connectors on the cable.
 
 ![](idc-14%20cable.jpg)
 
 # Testing
 
-Connect a (KSGER) T12 solder iron handle with the T12 tip (really) firmly seated inside to the GX12-5 socket. The JST-XH connector should connected to the control pcb. The power supply board should be connected to to the control pcb, but not powered on.
+Do the tests in this order. Stop when a measurement is wrong, and find the cause before you continue.
 
-Measure about 60kΩ between the tip of the iron and GND on the control board (J6).
+## Prepare
 
-Measure 1MΩ between the tip of the iron and EARTH pin at the Power supply board (J1).
+1. Push the T12 tip firmly into the (KSGER) T12 handle.
+2. Connect the handle to the GX12-5 socket.
+3. Connect the JST-XH connector of the GX12-5 socket to J5 on the control board.
+4. Connect the power supply board to the control board. Do not switch the power on.
 
-Now measure some values at the solder iron connector J5.\
-The heater resistor between 4 (black) and 5 (red): 8Ω.\
-Not 8Ω? Now retry and really push in the T12 tip into the handle.
+## Test the handle without power
 
-Switch over to measure mV and measure 4 (black) and 5 (red) again. When you have not touched the handle and tip for half an hour you should read 0mV. Grab the cold T12 tip with your hand. You should notice an increasing voltage, possibly a rise until 0.1mV. It is possible your voltmeter is not capable of measuring in the microvolt range. You can heat the tip with a flame for a few seconds to increase the voltage some more.
+Measure the resistance between these points:
 
-Measure the NTC between 4 (black) and 2 (white): 5KΩ at 22°C (71.6°F) room temperature, but resistance could vary slightly when not measuring at 22°C.
+| From                | To                                 | Expected   |
+| --                  | --                                 | --         |
+| Tip of the iron     | GND on the control board (J6)      | About 60kΩ |
+| Tip of the iron     | EARTH on the power supply board (J1) | 1MΩ      |
+| J5 pin 4 (black)    | J5 pin 5 (red)                     | 8Ω, the heater |
+| J5 pin 4 (black)    | J5 pin 2 (white)                   | About 5kΩ at 22°C (71.6°F), the NTC |
 
-Test the tilt sensor. Point soldering iron up and measure between 1 (blue) and 3 (green). You are measuring around 250kΩ.\
-Point iron down and measure a low resistance of less than 100Ω.
+If the heater does not measure 8Ω, push the tip firmly into the handle and measure again.
 
-The soldering iron handle is now validated to be correctly connected and should function correctly.
+Test the thermocouple:
 
-Connect the speaker to J2 on the control board.
+1. Do not touch the handle and the tip for half an hour.
+2. Measure the voltage between J5 pin 4 (black) and pin 5 (red) in the mV range. It is 0mV.
+3. Hold the cold tip in your hand. The voltage rises, possibly to 0.1mV. Some voltmeters cannot measure a voltage this small.
+4. For a larger voltage, heat the tip with a flame for a few seconds. Do not touch the hot tip.
 
-Connect the power switch to J2 on the power supply board.
+Test the tilt sensor. Measure the resistance between J5 pin 1 (blue) and pin 3 (green):
 
-Connect display adapter J1 to control board J1.
+- Iron points up: about 250kΩ.
+- Iron points down: less than 100Ω.
 
-Modules A1 and A3 should not be plugged in yet. All other connectors are plugged in.
+If all values are correct, the handle is connected correctly.
 
-Apply current limited (100mA) 24V with your lab power supply to the right leg of F1 on the power supply board (and gnd on some other pin like the middle pin of U1). Apply the 24V slowly starting at 0V. Stop at 6V. Measure the 5V pin on J4 (it should be 5.2V), notice LED D4 also lit up. Continue increasing to 24V. Current should stay below 10mA. Turn off lab power supply.
+## Test the power supply without modules
 
-When all tests went well flash [the firmware](firmware/README.md) to both A1 (ESP32) and A3 (SAMD21). Do not plug in the modules in the control board before flashing the firmware.
+1. Connect the speaker to J2 on the control board.
+2. Connect the power switch to J2 on the power supply board.
+3. Connect J1 on the display adapter to J1 on the control board.
+4. Make sure that modules A1 and A3 are not plugged in. All other connectors are plugged in.
+5. Set your lab power supply to 0V with a current limit of 100mA.
+6. Connect the positive lead to the right leg of F1 on the power supply board. Connect the negative lead to GND, for example the middle pin of U1.
+7. Slowly increase the voltage to 6V. LED D4 lights up. The 5V pin on J4 measures 5.2V.
+8. Increase the voltage to 24V. The current stays below 10mA.
+9. Switch off the lab power supply.
 
-Plug in A1 and A3. Both USB connectors should point to the center of the control board.
-Again apply current limited 24V. But now increase the limit to 250mA. At about 6V the display should turn on. Both blue LEDs on A3 and the red LED on A3 should also light up. Current is now about 200mA. Increase until 24V. Current is now about 60mA.\
-Measure the 3V3 pin on J6, it should measure 3.3V.
+## Test with modules
 
-If your power supply can handle 3.5A at 24V you could try enable heating of the soldering iron. To enable heating you must switch on the power switch connected to J2 on the power supply board.
+1. Flash [the firmware](firmware/README.md) to A1 (ESP32) and A3 (SAMD21). Do this before you plug the modules into the control board.
+2. Plug in A1 and A3. Both USB connectors point to the center of the control board.
+3. Set the lab power supply to 0V with a current limit of 250mA.
+4. Increase the voltage to about 6V. The display, both blue LEDs on A3 and the red LED on A3 turn on. The current is about 200mA.
+5. Increase the voltage to 24V. The current is about 60mA.
+6. Measure the 3V3 pin on J6. It measures 3.3V.
 
-If you came this far and all tests went well, go reward yourself with your favorite drink or snack. Happy.
+## Test the heating
+
+You need a power supply that can deliver 3.5A at 24V. To allow heating, switch on the power switch that is connected to J2 on the power supply board.
+
+Did all tests pass? Reward yourself with your favorite drink or snack.
 
 # Final assembly
 
-\<insert final assembly instructions here, something about fitting everything in the 3d printed case, hmm, maybe this is all the instuctions needed>
+There are no instructions for this step yet. Fit all parts in the 3D printed case.
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)

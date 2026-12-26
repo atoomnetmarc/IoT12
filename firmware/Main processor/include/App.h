@@ -8,8 +8,8 @@
 #pragma once
 
 /*
- * Composition root: owns the module wiring and the order in which the modules
- * are set up and serviced. main.cpp only calls these two functions.
+ * Connects the modules, and sets the order in which they are set up and
+ * serviced. main.cpp only calls these two functions.
  */
 void AppSetup(void);
 void AppLoop(void);

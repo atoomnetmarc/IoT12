@@ -79,7 +79,7 @@ void SettingClass::loop(void) {
 
     if (_saveRequested) {
         _saveRequested = false;
-        saveTimer = millis() + 500; // (re)schedule save over 0.5 seconds in case more settings are changed.
+        saveTimer = millis() + 500; // Wait 0.5 seconds, so that several changes need only one save.
     }
 
     if (saveTimer > 0 && saveTimer < millis()) {
@@ -91,7 +91,7 @@ void SettingClass::loop(void) {
 void SettingClass::defaults(void) {
     targetTemperatureHeater = 373.15f;
 
-    // Power supply voltage has been divided by a 100K in series with a 4K7 resistor.
+    // A 100K and a 4K7 resistor in series divide the supply voltage.
     gainVSupplyResistorDivider = 0.04489f;
 
     gainHeaterTemperatureAmplifier = 106.1f;
@@ -100,7 +100,7 @@ void SettingClass::defaults(void) {
     resistanceHeaterShunt = 0.005f;
     resistanceNTCPullUp = 10000.0f;
 
-    // INA826 input offset voltage 40uV typical to 150uV maximum.
+    // The INA826 input offset voltage is typically 40uV and at most 150uV.
     thermocoupleInputOffsetVoltage = 0.00004f;
 
     standbyTemperatureHeater = 523.15f;
@@ -196,8 +196,8 @@ bool SettingClass::fileValid(const char *path) {
     return readDocument(path, doc);
 }
 
-// Copies the current settings file to the backup. A missing primary is not an
-// error: the first save has nothing to back up.
+// Copies the current settings file to the backup. A missing settings
+// file is not an error: the first save has nothing to back up.
 bool SettingClass::_backup(void) {
     lfs_info info;
     int statError = lfs_stat(&Storage.fs(), setting_files::PRIMARY, &info);

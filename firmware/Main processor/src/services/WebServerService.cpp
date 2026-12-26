@@ -549,7 +549,7 @@ namespace {
         otaRunning = false;
         otaProgressValue = 100;
         eventlog::Log.record(eventlog::OTA_END, 0);
-        request->send(200, "text/plain", "Firmware upload success, rebooting...");
+        request->send(200, "text/plain", "Firmware uploaded. The device restarts.");
         otaRebootAtMs = millis() + 2000;
     }
 

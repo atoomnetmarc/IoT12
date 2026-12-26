@@ -148,7 +148,7 @@ namespace system_commands {
         cli.registerCommand({"version", [&cli](int argc, char **argv) { cmdVersion(cli, argc, argv); }, "firmware version, build, board, reset cause"});
         cli.registerCommand({"uptime", [&cli](int argc, char **argv) { cmdUptime(cli, argc, argv); }, "time since boot"});
         cli.registerCommand({"mem", [&cli](int argc, char **argv) { cmdMem(cli, argc, argv); }, "RAM: heap end, stack pointer, free"});
-        cli.registerCommand({"events", [&cli](int argc, char **argv) { cmdEvents(cli, argc, argv); }, "dump events; events clear; events live on|off"});
+        cli.registerCommand({"events", [&cli](int argc, char **argv) { cmdEvents(cli, argc, argv); }, "show events; events clear; events live on|off"});
         cli.registerCommand({"reboot", [&cli](int argc, char **argv) { cmdReboot(cli, argc, argv); }, "reset the controller (reboot yes-really)"});
     }
 

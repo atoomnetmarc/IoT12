@@ -1,37 +1,28 @@
 # Assembly instructions
 
-Use the [interactive BOM](bom/ibom.html) to identify values and positions of the components.
+Use the [interactive BOM](bom/ibom.html) to find the value and position of each component.
 
-Solder all small 0805 SMD resistors and capacitors.
-Read special instructions for R60, R61 and R62, R63 in the schematic.
+1. Read the special instructions for R60, R61, R62 and R63 in the schematic.
+2. Solder all small 0805 SMD resistors and capacitors.
+3. Measure all resistors and check that each has the correct resistance.
+4. Solder the other SMD components.
+5. Clean the PCB.
+6. Inspect the PCB with a microscope. Look for short circuits between the pins of the ICs and remove them.
+7. Solder all through-hole components.
+8. Clean the PCB.
 
-Measure all resistors and check if they are all the correct resistance.
-
-Solder rest of SMD components.
-
-Clean PCB.
-
-Inspect PCB with microscope for shorted pins (in ICs). Correct when found.
-
-Solder all through-hole components.
-
-Clean PCB.
-
-You now have something like this:
+The result looks like this:
 
 ![](IoT12%20Control%20Board-no%20modules.jpg)
 
-Apply current limited 5V to GND and +5V on J4. Almost no current should flow.
+Test the PCB with a current-limited power supply:
 
-Apply current limited 3.3V to GND and 3V3 on J6. Almost no current should flow.
-
-# Done
-
-Done!
+1. Apply 5V to +5V and GND on J4. Almost no current flows.
+2. Apply 3.3V to 3V3 and GND on J6. Almost no current flows.
 
 # Pinout J1, Board-to-board Display
 
-Connector to the Display Adapter. Direction seen from the control board.
+Connects to the Display Adapter. The direction is seen from the control board.
 
 | Pin# | Description | Direction |
 | ---- | ----------- | --------- |
@@ -52,7 +43,7 @@ Connector to the Display Adapter. Direction seen from the control board.
 
 # Pinout J2, Speaker
 
-Spoken soldering instructions for the visually impaired.
+Connects to the speaker, for spoken soldering instructions for people with a visual impairment.
 
 | Pin # | Description |
 | ----- | ----------- |
@@ -61,7 +52,7 @@ Spoken soldering instructions for the visually impaired.
 
 # Pinout J4, Board-to-board Power
 
-Goes to power board.
+Connects to the power supply board.
 
 | Pin # | Description        |
 | ----- | ------------------ |
@@ -82,7 +73,7 @@ Goes to power board.
 
 # Pinout J6, Expansion I/O
 
-Expansion connector, wired to the SAMD21 (EXP_D5, EXP_D7, EXP_SCL, EXP_SDA). Currently unused.
+Expansion connector, wired to the SAMD21 (EXP_D5, EXP_D7, EXP_SCL, EXP_SDA). The firmware does not use it.
 
 | Pin # | Description |
 | ----- | ----------- |
@@ -95,7 +86,7 @@ Expansion connector, wired to the SAMD21 (EXP_D5, EXP_D7, EXP_SCL, EXP_SDA). Cur
 
 # Pinout A1, ESP32
 
-The wireless brains.
+The main processor, with WiFi.
 
 | GPIO # | Description | Direction |
 | ------ | ----------- | --------- |
@@ -121,7 +112,7 @@ The wireless brains.
 
 # Pinout A3, SAMD21
 
-Heater controller
+The heat controller.
 
 | GPIO #    | Description  | Direction |
 | --------- | ------------ | --------- |
@@ -150,7 +141,7 @@ Heater controller
 
 # Pinout U2, ADS1115
 
-16b I2C ADC, I2C address 0x48, on the HEAT I2C bus.
+16-bit ADC with I2C address 0x48, on the HEAT I2C bus.
 
 | Pin # | Pin name  | Description  | Direction |
 | ----- | --------- | ------------ | --------- |
@@ -178,7 +169,7 @@ Heater controller
 - Removed small EEPROM
 - Added SPI flash
 - Added expansion header
-- Layed out PCB again to fit on bottom lid of enclosure
+- Changed the PCB layout to fit on the bottom lid of the enclosure
 
 **Control board PCB version V2.1**
 
@@ -186,54 +177,54 @@ Heater controller
 - Swapped SDA/SCL I2C master pins on heater controller.
 - Renamed PWM_HEAT to HEAT_PWM.
 - Re-added MAX809S voltage monitor to keep ESP32 in reset if 3.3V is too low.
-- Dimensioned F1 to 50% of Amax of T12-tip, see notes in schematic.
-- Connected Vin ADC to after F1.
+- Set the rating of F1 to 50% of the maximum current of the T12 tip. See the notes in the schematic.
+- Moved the Vin measurement of the ADC to the output side of F1.
 - Moved USB connector and reset button of heater controller.
 
 **Control board PCB version V2.0**
 
-- Replace safety features by microcontroller.
-- Heating control now done by microcontroller.
+- Moved the safety features to the microcontroller.
+- Moved the heating control to the microcontroller.
 - Changed shape and layout of pcb.
 
 **Control board PCB version V1.1**
 
-- Added explanation to schematic about using matched resistors for the instrumentation amplifiers.
-- Changed gain resistors of the instrumentation amplifiers as to keep Vout under 1V at full scale input.
+- Added an explanation to the schematic about matched resistors for the instrumentation amplifiers.
+- Changed the gain resistors of the instrumentation amplifiers to keep Vout under 1V at full scale input.
 - Added series diode to output of voltage monitor.
 - Lowered value of C2-C5 from 10nF to 1nF.
 - Added D9 and D10.
 - Changed value of R9 from 100R to 1k
-- Added circuit to shutdown heating in case of overheating tip.
+- Added a circuit that switches off the heating when the tip overheats.
 
 **Control board PCB version V1.0**
 
-- First version that got made into PCB form.
+- First version that was made as a PCB.
 
-# Eratta
+# Errata
 
 **Control board PCB version V2.2**
 
-No known erratum.
+No known errors.
 
 **Control board PCB version V2.1**
 
-- It seems that after some use the 5110 LCD module has unreliable contacts. The LCD should be replaced by something else. PCB will need to be redesigned.
-- A single occurrence of incorrect and fluctuating temperatures has been observed. Possibly caused by arcs in the power switch during power on. The power switch needs te be replaced by something else. Also the firmware needs to be made aware somehow of the situation and shutdown heating.
+- The contacts of the 5110 LCD module seem to become unreliable after some use. The fix is a different display, which needs a new PCB design.
+- The temperature was wrong and unstable on one occasion. Arcs in the power switch at power-on are a possible cause. The fix is a different power switch, and firmware that detects this situation and switches off the heating.
 
 **Control board PCB version V2.0**
 
-- I2C to heater controller not working. SDA/SCL are swapped. Swap them on the PCB near R55 and R56 to make the ESP32 communicate to the heater controller.
-- A theme is developing :unamused:. I2C from the heater controller to the I2C EEPROM and ADC is not working. SDA/SCL are swapped. Swap them between R53, R54 and the heater controller on the bottom where the SDA/SCL traces run next to each other.
-- ESP32 will lockup if power supply rise time is too slow.
+- I2C between the ESP32 and the heat controller does not work, because SDA and SCL are swapped. To fix this, swap them on the PCB near R55 and R56.
+- I2C between the heat controller and the EEPROM and ADC does not work, because SDA and SCL are swapped here too :unamused:. To fix this, swap them between R53, R54 and the heat controller. Do this on the bottom, where the SDA and SCL traces run next to each other.
+- The ESP32 locks up if the supply voltage rises too slowly.
 
 **Control board PCB version V1.1**
 
-- Overheating protection circuit not very stable. No fix.
+- The overheating protection circuit is not very stable. There is no fix.
 
 **Control board PCB version V1.0**
 
-- Silkscreen error in 'Solder iron connector'-block. '5, red, +.' and '4, black, ground.' are switched resulting in negative voltages for positive temperatures. Switch leads will solve this. Corrected in next PCB version.
-- Gain of instrumentation amplifiers not correct.
-- Programming by USB is impossible.
-- Measuring temperature takes too long (20ms).
+- The silkscreen in the 'Solder iron connector' block is wrong. '5, red, +.' and '4, black, ground.' are swapped, so positive temperatures give negative voltages. To fix this, swap the wires. V1.1 has the correct silkscreen.
+- The gain of the instrumentation amplifiers is not correct.
+- Programming over USB is not possible.
+- A temperature measurement takes too long (20ms).

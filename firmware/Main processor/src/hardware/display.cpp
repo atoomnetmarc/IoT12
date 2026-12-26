@@ -361,7 +361,7 @@ namespace {
     }
 
     // Draw a label on the left and a right-aligned value on the same row. The
-    // value goes first, so its clear never eats into the label.
+    // value goes first, so clearing it never erases part of the label.
     void drawLabelValue(const char *label, const char *value, const char *previous, int16_t y, uint16_t valueColor, int16_t height) {
         drawValue(value, previous, y, valueColor, height);
 
@@ -633,7 +633,7 @@ namespace {
 
         /*
          * Redraw each button only when its own appearance changed. Repainting
-         * the whole strip on every press made the other two buttons blink.
+         * the whole strip on every press makes the other two buttons blink.
          */
         drawHomeButtons(state, previous, full, UI_POWER_RECT, UI_PLUS_RECT, UI_MINUS_RECT);
     }
@@ -956,17 +956,17 @@ namespace {
     }
 
     const char *CALIBRATION_WHY[4][2] = {
-        {"Touch origin", "press for 1 second"},
-        {"X scale", "press for 1 second"},
-        {"Y scale", "press for 1 second"},
-        {"Check the map", "press for 1 second"},
+        {"Press top left", "for 1 second"},
+        {"Press top right", "for 1 second"},
+        {"Press bottom left", "for 1 second"},
+        {"Press bottom right", "for 1 second"},
     };
 
     const char *VALIDATION_WHY[4][2] = {
-        {"Tap top left", "to prove the map"},
-        {"Tap top right", "to prove the map"},
-        {"Tap bottom left", "to prove the map"},
-        {"Tap bottom right", "to prove the map"},
+        {"Tap top left", "to check touch"},
+        {"Tap top right", "to check touch"},
+        {"Tap bottom left", "to check touch"},
+        {"Tap bottom right", "to check touch"},
     };
 }
 

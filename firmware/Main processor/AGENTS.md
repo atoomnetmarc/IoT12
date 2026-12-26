@@ -2,7 +2,7 @@
 
 ## Documentation Map
 
-- **README.md** — General project description.
+- **README.md** - General project description.
 
 ## Core Rules
 
@@ -41,11 +41,11 @@ All detailed coding rules are in this file. Key reminders:
 - Detect and match existing file coding style
 - Run `/usr/bin/clang-format` (project `.clang-format`) on new/modified `.cpp` and `.h` files when done editing
 - Build with PlatformIO (`pio run`) to verify compilation
-- No historic references in comments or documentation: do not use "initial", "previously", "no longer", "now", "before", "after", "was", "became", "replaces the old", "the current", or "Fase X" markers. Write in the timeless present tense — describe the system as it is, not how it came to be. This ban covers the code's own history. References to program state are allowed: "the privilege mode determined earlier in the execution" describes runtime state, not code history.
+- No historic references in comments or documentation: do not use "initial", "previously", "no longer", "now", "before", "after", "was", "became", "replaces the old", "the current", or "Fase X" markers. Write in the timeless present tense: describe the system as it is, not how it came to be. This ban covers the code's own history. References to program state are allowed: "the privilege mode determined earlier in the execution" describes runtime state, not code history.
 - No changelogs, phase markers, or technical decisions in source comments: changelogs belong in git commit messages, "Fase X" markers belong nowhere, and technical decisions belong in this file
 - Every `.cpp` and `.h` file must contain the copyright header with SPDX license identifier
 - Use `#pragma once` in headers instead of include guards
 - Every function must have a (possibly 1-line) description of what it does
 - Before writing new code, search for existing functionality to prevent code duplication
 - No hard line-wrapping in markdown: All sentences of a single paragraph belong on one line.
-- Run [`../tools/bump-version.sh`](tools/bump-version.sh) on a code change commit.
+- Run [`../tools/bump-version.sh`](../tools/bump-version.sh) on a code change commit.

@@ -1,51 +1,52 @@
 ![Finished Power Supply PCB](IoT12%20Power%20Supply.jpg)
 
-This Power Supply PCB powers the IoT12 Control Board. It features a relay that can be activated by the Control Board to provide 24V power to the soldering iron. However, the relay can only be activated when the user switch on J2 is closed. This enables the user to power down the heating of the soldering iron independent of what the Control Board is able to, which is a nice feature of an internet connected soldering station.
+The Power Supply PCB powers the IoT12 Control Board. It has a relay that switches the 24V power to the soldering iron. The Control Board controls the relay, but the relay only switches on when the user switch on J2 is closed. The user can therefore always switch off the heating, whatever the Control Board does. This matters for a soldering station that is connected to the internet.
 
 # Warning
 
-If you choose to replicate and use this PCB you are doing so on your own risk. It is very much possible to set your house on fire when something goes wrong or die when touching the wrong spots on the PCB.
+**⚡ Danger: mains voltage can kill you.** The top and the bottom of the PCB have exposed tracks and screw terminals that carry mains voltage.
 
-When handling this PCB you are working with dangerous mains voltage ⚡. When touched it hurts the entire time you are dying ☠️. The bottom and top the PCB contain exposed tracks and screw terminals carry deadly mains voltage.
+- Do not touch the PCB while it is connected to mains power.
+- A fault can set your house on fire.
+- You build and use this PCB at your own risk.
 
-In conclusion, do not use this PCB.
+My advice: do not use this PCB.
 
 # Assembly instructions Power Supply
 
-Use the [interactive BOM](bom/ibom.html) to identify values and positions of the components.
+Use the [interactive BOM](bom/ibom.html) to find the value and position of each component.
 
-Solder every SMD component. Begin with the smallest, end with the tallest.
+## Solder the components
 
-Solder every through hole component. Begin with the smallest, end with the tallest However, do not solder the Mean Well power supply (PS1) module itself yet.
+1. Solder all SMD components, from the smallest to the tallest.
+2. Solder all through-hole components, from the smallest to the tallest. Do not solder the Mean Well power supply module (PS1) yet.
+3. Clean the PCB.
 
-Clean the PCB.
-
-You have now something that looks like this:
+The result looks like this:
 
 ![PCB without PS1](IoT12%20Power%20Supply%20-%20without%20ps1.jpg)
 
-Connect current limited (100mA) 24V on the outputs of where PS1 should be. Possibly you could connect the right leg of F1 to 24V. Current should be under 10mA. Now D4 should light up. Measure the 5V pin, it should measure about 5.2V.
-Connect a jumper to J2. Connect 3V3 to gnd and the '+24V ON'-pin of J3. D5 should light up and you hear a relay click. Current increases to about 20mA.
+## Test without mains voltage
 
-All went well? Disconnect 24V and solder PS1.
+1. Set a lab power supply to 24V with a current limit of 100mA.
+2. Connect it to the output pads of PS1. You can also connect the positive lead to the right leg of F1. LED D4 lights up and the current is less than 10mA.
+3. Measure the 5V pin. It measures about 5.2V.
+4. Put a jumper on J2.
+5. Connect 3.3V to the '+24V ON' pin of J3, and connect its ground to GND. LED D5 lights up, the relay clicks and the current rises to about 20mA.
+6. If all values are correct, disconnect the 24V and solder PS1.
+7. Measure the resistance between GND on J3 and Earth on J1. It is 1MΩ.
+8. Measure between GND on J3 and both L and N on J1. There is no connection.
 
-Measure 1M between GND on J3 and Earth on J1. Measure no connection between GND on J3 and L and N on J1.
+## Test with mains voltage
 
-Place bottom of PCB on isolating material.
-
-Connect leads of an unconnected grounded mains cable to J1. Use the correct screw terminal for the correct mains line. If top of PCB is not clear enough, use labels on bottom of PCB and/or consult the PCB design files.
-
-Connect multimeter to right leg of F1 and GND to measure voltage.
-
-⚡ Connect the mains cable to the wall socket.
-
-LED D4 should light up again. Look, no touch, at multimeter. It should read 24V.
-
-Disconnect the mains cable from the wall socket. Disconnect multimeter. Notice D4 is still lit. It will stop emitting light after some unit of time. The capacitors in the Mean Well power supply still contain some charge and are discharging slowly.
-
-# Done
-
-Done!
+1. Place the PCB on insulating material.
+2. Make sure that the mains cable is not plugged into the wall socket. Use a cable with an earth wire.
+3. Connect the wires of the mains cable to J1. Connect each wire to the correct screw terminal. The labels are on the top and the bottom of the PCB, and in the PCB design files.
+4. Connect a multimeter to the right leg of F1 and GND to measure the voltage.
+5. ⚡ Plug the mains cable into the wall socket. Do not touch the PCB or the multimeter leads. LED D4 lights up and the multimeter reads 24V.
+6. Unplug the mains cable from the wall socket.
+7. Wait until LED D4 is off. The capacitors in the Mean Well power supply hold a charge and discharge slowly.
+8. Disconnect the multimeter.
 
 # Pinout J1, high voltage side
 
@@ -59,7 +60,7 @@ AC power input.
 
 # Pinout J2, 24v interlock switch
 
-In series with 24V_ON so the user can override when soldering iron heater receives power.
+The switch is in series with 24V_ON, so the user can always switch off the power to the heater.
 
 | Pin # | Description |
 | ----- | ----------- |
@@ -68,7 +69,7 @@ In series with 24V_ON so the user can override when soldering iron heater receiv
 
 # Pinout J3, Board-to-board
 
-Goes to control board.
+Connects to the control board.
 
 | Pin # | Description        |
 | ----- | ------------------ |

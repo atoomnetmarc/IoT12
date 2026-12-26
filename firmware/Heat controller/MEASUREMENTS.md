@@ -32,7 +32,7 @@ The operator creates one situation at a time. The main processor `sensor` comman
 
 Without a tip the thermocouple input floats, so `THERMOCOUPLE_MV` is not a fault indicator in that state.
 
-A tip that is not seated shows a slowly rising and falling `TIP_TEMP_C` with a cold tip while 24V and the heater are off. The thermocouple signal is unstable. Pressing the tip well restores a stable reading.
+When a cold tip is not seated and 24V and the heater are off, `TIP_TEMP_C` slowly rises and falls, because the thermocouple signal is unstable. Press the tip firmly into the handle to get a stable reading.
 
 When the heat controller is absent, the main processor reads 0 K, so `TIP_TEMP_C` and `NTC_TEMP_C` show `-273.15` C. This is a link-loss state.
 
@@ -44,13 +44,13 @@ The main processor evaluates the states in this order. The first match wins.
 | ----- | ----- | --------- | ------ | ------ |
 | 1 | `LOSS` | `linkUp()` is false | `HW fault` | `Heat ctrl absent` |
 | 2 | `NO_HANDLE` | `NTC_V > 2.5` | `No handle` | `Connect T12 handle` |
-| 3 | `24V-off` | `VIN_OFF_V < 5` | `24V is off` | `Switch 24V on` |
+| 3 | `SUPPLY_OFF` | `VIN_OFF_V < 5` | `24V is off` | `Switch 24V on` |
 | 4 | `NO_TIP` | `THERMOCOUPLE_MV / 1000 * gain > 1.5`, or heater on for 1 s AND `duty > 0.2` AND `IRON_CURRENT_ON_A < 0.1` | `No T12 tip` | `Press tip in firmly` |
 | 5 | `OK` | none of the above | tip temperature | `SET`/`PWM` |
 
-The 30 C row shows why the current check needs `duty > 0.2`: the duty is 0.171, so the heat controller does not refresh `IRON_CURRENT_ON_A`, and it reads 0.000 on a good tip.
+The 30 C row shows why the current check needs `duty > 0.2`. The duty in that row is 0.171, so the heat controller does not refresh `IRON_CURRENT_ON_A`. The value stays 0.000, although the tip is good.
 
-The thermocouple check does not need the heater. The "Handle without tip, off, on" row reads 3.13 V raw, so `NO_TIP` appears before the user starts heating. The current check still needs the heater, because the heat controller refreshes `IRON_CURRENT_ON_A` only while it drives the tip. The check waits 1 s after the heater turns on, because the first frame still holds the 0.000 from the off state.
+The thermocouple check does not need the heater. The "Handle without tip, off, on" row reads 3.13 V raw, so `NO_TIP` appears before the user starts heating. The current check needs the heater, because the heat controller refreshes `IRON_CURRENT_ON_A` only while it heats the tip. The check waits 1 s after the heater turns on, because the first frame still holds the 0.000 from the off state.
 
 ## Verification
 

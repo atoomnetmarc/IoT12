@@ -10,8 +10,8 @@
 #include <Arduino.h>
 
 /*
- * Read-only diagnostic for the SAMD21 internal ADC. The ADS1115 is the
- * measurement source of truth; this class reads the same analog nets so the
+ * Read-only diagnostic for the SAMD21 internal ADC. The heater
+ * control uses the ADS1115; this class reads the same analog nets so the
  * two paths can be compared. It never feeds the heater control loop.
  */
 class ADCInternalClass {

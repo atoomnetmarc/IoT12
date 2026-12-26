@@ -79,7 +79,7 @@ bool HeatControllerClass::init() {
     pinMode(PIN_HEAT_INT, INPUT);
     attachInterrupt(PIN_HEAT_INT, HeatControllerINT, RISING);
 
-    // Process interrupt that may be raised before boot.
+    // Handle an interrupt that the heat controller raised before this boot.
     if (digitalRead(PIN_HEAT_INT) == HIGH) {
         HeatControllerINT();
     }

@@ -33,12 +33,20 @@ The carousel has four screens:
 
 | Screen  | Content                                                                                              |
 | ------- | ---------------------------------------------------------------------------------------------------- |
-| Home    | Tip temperature, setpoint, PWM duty, heater state, power and setpoint buttons, AP button. A handle fault replaces the tip value and the status rail with a two-line judgement. The action line is green except in the LOSS state. A fault is shown after it has been stable for one second. POWER may always stop the heater; it may only start it in the OK state. It is green while the heater is on, yellow while the target ramps down to standby, and red in the 24V-off state. It is disabled for starting in the other fault states. |
+| Home    | Tip temperature, setpoint, PWM duty, heater state, power and setpoint buttons, AP button. |
 | Network | WiFi state, SSID, IP address, RSSI, AP button                                                        |
 | Info    | Firmware version, session uptime, lifetime total, boot count                                         |
 | Touch   | Touch calibration and touch test buttons                                                             |
 
-The setpoint changes in 5 C-equivalent steps in the active unit. A held button repeats after 500 ms at 150 ms intervals. The setpoint range is 0-450 C.
+When the handle has a fault, the Home screen shows two lines instead of the tip temperature and the status: the fault and the action to take. The action line is green, or red in the `LOSS` state. A fault appears after it is stable for one second. The `SUPPLY_OFF` fault appears only after you press POWER.
+
+The POWER button can always stop the heater. It can start the heater only in the `OK` state. Its color shows the state:
+
+- Green: the heater is on.
+- Yellow: the heater is on and the target is lowered for standby.
+- Red: the 24V supply is off (`SUPPLY_OFF`).
+
+Each press changes the setpoint by the equivalent of 5 C in the active unit. When you hold the button, the change repeats after 500 ms and then every 150 ms. The setpoint range is 0-450 C.
 
 The `display info` command prints the panel, bus, touch and backlight configuration, including the controller IDs read over SPI.
 
@@ -68,31 +76,56 @@ The web server serves the page and these routes:
 | `/api/source`   | GET    | Gzipped tar of the main processor and heat controller source     |
 | `/api/stream`   | GET    | Server-sent events with the live state                           |
 
-The write routes are open in portal mode, because the client already proved the AP password to join the access point. In station mode the page unlocks with the AP password and receives an HttpOnly session cookie. The cookie is valid until the device reboots. Logout clears the cookie in that browser. Regenerating the AP password rotates the session token, so every other browser is locked out.
+In portal mode the write routes are open, because the client needs the AP password to join the access point. In station mode the user unlocks the page with the AP password, and the browser receives an HttpOnly session cookie. The cookie is valid until the device reboots. Logout clears the cookie in that browser. A new AP password also creates a new session token, which locks out every other browser.
 
-The live state carries tip, setpoint, NTC, duty, iron current, the handle state, the eight handle measurements, heater state, link state, WiFi state, SSID, IP, RSSI, portal state, uptime, total uptime, boot count, reset reason, heap, ESP32 die temperature, the heat controller uptime, reset cause, die temperature and supply, the link counters, the PID terms and gains, the raw PWM values and the shake state. Every temperature is already converted to the active unit, and the state carries the unit id, symbol and decimals. The page shows the handle state and the action in the Live card, and the measurements in the same card. The Device card shows the name, board, chip, uptime and heap. The Firmware card shows the version, git commit and build time. The Network card shows only network data. The Nerd stats card shows the fixed ESP32 and heat controller data and the live counters.
+The live state contains:
+
+- Heater: tip, setpoint, NTC, duty, iron current, heater state, PID terms and gains, raw PWM values
+- Handle: handle state, the eight handle measurements, shake state
+- Network: WiFi state, SSID, IP, RSSI, portal state
+- ESP32: uptime, total uptime, boot count, reset reason, heap, die temperature
+- Heat controller: uptime, reset cause, die temperature, supply, link state, link counters
+- Unit: id, symbol and decimals of the active unit. Every temperature is in this unit.
+
+The page shows the data in cards:
+
+| Card       | Content                                                              |
+| ---------- | -------------------------------------------------------------------- |
+| Live       | Handle state, the action to take and the measurements                |
+| Device     | Name, board, chip, uptime and heap                                   |
+| Firmware   | Version, git commit and build time                                   |
+| Network    | Network data                                                         |
+| Nerd stats | Fixed ESP32 and heat controller data, and the live counters          |
 
 ## Source download
 
-The build packs the main processor and heat controller source trees into one gzipped tar archive and embeds it in the firmware. The Source card links to the GitHub repository and downloads the archive from `/api/source`. The archive is the source at build time, so it matches the running firmware only when the build came from a clean tree. The file name carries the product version and the git commit.
+The build packs the main processor and heat controller source trees into one gzipped tar archive and embeds it in the firmware. The Source card links to the GitHub repository and downloads the archive from `/api/source`. The archive holds the source files as they are at build time, including changes that are not committed. The file name carries the product version and the git commit.
 
 ## Nerd stats
 
-The Nerd stats card shows every counter and identity field that the two processors expose. The page fetches the fixed data from `/api/device` once and again when either uptime goes backwards, so a reboot of the ESP32 or the heat controller refreshes the identity fields without polling them every second. The live counters arrive in the state stream.
+The Nerd stats card shows every counter and identity field that the two processors expose. The page fetches the fixed data from `/api/device` once. It fetches the data again when the ESP32 or the heat controller reboots, which it detects when an uptime goes backwards. The live counters arrive in the state stream.
 
 The heat controller registers that feed the card are listed in the heat controller README. The ESP32 side uses the Arduino-ESP32 `ESP` API, `temperatureRead()` for the die temperature and the lifetime counters from NVS.
 
 ## Temperature units
 
-The web UI and the touch display show every temperature in the unit stored in NVS. The default is Celsius. The unit list comes from the shared `Temperature` library in `firmware/lib/Temperature`; the first three entries are the common units and the rest follow below a divider. The ESP32 converts the values before it sends the state, so the browser only formats them. The heat controller keeps Kelvin as its internal unit. The unit can be changed without unlocking the page, or with `unit set <id>` in the serial CLI.
+The web UI and the touch display show every temperature in the unit stored in NVS. The default is Celsius. The unit list comes from the shared `Temperature` library in `firmware/lib/Temperature`. The first three entries are the common units. The other units follow below a divider. The ESP32 converts the values before it sends the state, so the browser only formats them. The heat controller uses Kelvin internally.
+
+To change the unit, use the web page or `unit set <id>` in the serial CLI. You do not have to unlock the page.
 
 ## Storage
 
-The lifetime counters and the touch calibration are stored in NVS. The network list and the access point password are stored in NVS through the web configuration store. The temperature unit id is stored in NVS through the temperature unit service. The access point password also unlocks the webui in station mode.
+The main processor stores these values in NVS:
+
+- lifetime counters
+- touch calibration
+- network list
+- access point password, which also unlocks the web UI in station mode
+- temperature unit id
 
 ## Serial CLI
 
-The serial port runs at 115200 baud. The CLI provides system, log, heat, link, sensor, net, display, ui, unit, audio, screen and stats commands. Use `help` for the command list. The `sensor` command prints the handle measurements that the heat controller publishes and the `HANDLE_STATE` judgement, or `LINK: LOSS` when the link is down. The `unit` command prints the active unit, `unit list` prints every id and `unit set <id>` stores a new one.
+The serial port runs at 115200 baud. The CLI provides system, log, heat, link, sensor, net, display, ui, unit, audio, screen and stats commands. Use `help` for the command list. The `sensor` command prints the handle measurements and the `HANDLE_STATE`, or `LINK: LOSS` when the link is down. The `unit` command prints the active unit, `unit list` prints every id and `unit set <id>` stores a new one.
 
 ## Build
 

@@ -315,7 +315,7 @@
 
       <section class="card">
         <h2>Source</h2>
-        <p>The firmware carries the source of both processors.</p>
+        <p>Download the source code of both processors.</p>
         <a class="button" href="https://github.com/atoomnetmarc/IoT12" target="_blank" rel="noopener">GitHub repository</a>
         <a class="button" href="/api/source">Download source</a>
       </section>
@@ -341,7 +341,7 @@
           <button type="submit" id="lock-button">Unlock</button>
         </form>
         <button type="button" id="lock-now" class="hidden">Lock</button>
-        <button type="button" id="regenerate" class="hidden">Regenerate AP password</button>
+        <button type="button" id="regenerate" class="hidden">Create new AP password</button>
         <p id="lock-status"></p>
         <p id="regenerate-password" class="hidden"></p>
       </section>
@@ -351,7 +351,7 @@
         <div class="screenshot-area">
           <canvas id="screenshot-canvas" width="320" height="240" style="display: none"></canvas>
           <img id="screenshot-preview" class="screenshot-preview" alt="Touchscreen screenshot" style="display: none" />
-          <div class="screenshot-placeholder" id="screenshot-placeholder">Capture the touchscreen to check the layout.</div>
+          <div class="screenshot-placeholder" id="screenshot-placeholder">Press Capture to see what the touchscreen shows.</div>
         </div>
         <button type="button" id="screenshot-capture">Capture</button>
         <button type="button" id="screenshot-save" disabled>Save PNG</button>
@@ -372,7 +372,7 @@
 
       <section class="card write-card hidden" id="ota-card">
         <h2>Firmware</h2>
-        <p>Upload a firmware .bin. The device reboots after a successful upload.</p>
+        <p>Upload a firmware file (.bin). The device restarts after the upload.</p>
         <input type="file" id="ota-file" accept=".bin" />
         <button type="button" id="ota-upload">Upload firmware</button>
         <progress id="ota-progress" value="0" max="100"></progress>
