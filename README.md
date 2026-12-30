@@ -11,6 +11,7 @@ The project has these parts:
 - [3D models for the case](3d/)
 - [Firmware for the heat controller and main processor](firmware/)
 - [Schematics and PCBs](hardware/)
+- [Browser demo](demo/): the main processor firmware on a virtual workbench
 
 # Status
 

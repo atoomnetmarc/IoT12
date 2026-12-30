@@ -14,6 +14,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include <math.h>
+#include <soc/spi_reg.h>
 #include <string.h>
 
 #include "HandleDiagnosis.h"
@@ -64,6 +65,20 @@ namespace {
 
     constexpr uint8_t ROTATION = 1;
     constexpr uint8_t BACKLIGHT_DEFAULT = 255;
+
+#ifdef BROWSER_DEMO
+    // The emulator takes the length of a full-duplex read from the MISO length register.
+    class Touch : public lgfx::Touch_XPT2046 {
+    public:
+        uint_fast8_t getTouchRaw(lgfx::touch_point_t *tp, uint_fast8_t count) override {
+            constexpr uint32_t READ_BITS = 57 * 8;
+            REG_WRITE(SPI_MISO_DLEN_REG(3), READ_BITS - 1);
+            return lgfx::Touch_XPT2046::getTouchRaw(tp, count);
+        }
+    };
+#else
+    using Touch = lgfx::Touch_XPT2046;
+#endif
 
     // ILI9341 panel with XPT2046 touch on one SPI bus, backlight on LEDC.
     class Panel : public lgfx::LGFX_Device {
@@ -171,7 +186,7 @@ namespace {
         lgfx::Bus_SPI _bus;
         lgfx::Panel_ILI9341 _panel;
         lgfx::Light_PWM _light;
-        lgfx::Touch_XPT2046 _touch;
+        Touch _touch;
     };
 
     Panel lcd;
@@ -1368,7 +1383,17 @@ bool DisplayScreenshotBegin(uint32_t timeoutMs) {
 }
 
 void DisplayScreenshotRead(uint16_t y, uint16_t h, uint16_t *dst) {
+#ifdef BROWSER_DEMO
+    // The emulator has no upper half of the SPI buffer, which LovyanGFX uses after the first 10 pixels.
+    constexpr uint16_t STEP = 10;
+    for (uint16_t row = 0; row < h; row++) {
+        for (uint16_t x = 0; x < lcd.width(); x += STEP) {
+            lcd.readRect(x, y + row, STEP, 1, dst + row * lcd.width() + x);
+        }
+    }
+#else
     lcd.readRect(0, y, lcd.width(), h, dst);
+#endif
 }
 
 void DisplayScreenshotEnd(void) {

@@ -15,4 +15,7 @@ void setup() {
 
 void loop() {
     AppLoop();
+#ifdef BROWSER_DEMO
+    delay(10); // Idle time lets the emulator run at real speed
+#endif
 }

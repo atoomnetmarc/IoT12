@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IoT12 demo</title>
+  <meta name="description" content="The IoT12 soldering iron controller on a virtual workbench, with the real firmware on an emulated ESP32.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./three/three.module.js", "three/addons/": "./three/addons/" } }
+  </script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div id="stage"></div>
+  <header>
+    <h1>IoT12</h1>
+    <p id="status">Loading...</p>
+  </header>
+  <p id="hint" hidden></p>
+  <nav id="views">
+    <button data-view="device">IoT12</button>
+    <button data-view="solder">Solder</button>
+    <button data-view="coffee">Coffee</button>
+    <button data-view="laptop">Laptop</button>
+    <button data-view="desk">Desk</button>
+    <button id="xray" aria-pressed="false">X-ray</button>
+    <button id="sound" aria-pressed="false">Sound</button>
+    <button id="console-toggle" aria-pressed="false">Console</button>
+    <button id="reset" title="Forget everything and start again">Reset</button>
+  </nav>
+  <section id="console-panel" hidden>
+    <pre id="console"></pre>
+    <form id="command-form">
+      <input id="command" placeholder="Command, for example: help" autocomplete="off" spellcheck="false" aria-label="Command">
+      <button>Send</button>
+    </form>
+  </section>
+  <footer>
+    The <a href="https://github.com/atoomnetmarc/IoT12">real firmware</a> runs on an emulated ESP32
+    (<a href="https://github.com/espressif/esp-emulator">esp-emu</a>). The heat controller and the heat are a simulation.
+  </footer>
+</body>
+</html>

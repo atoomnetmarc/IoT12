@@ -21,6 +21,12 @@ namespace {
     constexpr uint32_t CONNECT_TIMEOUT_MS = 20000;
     constexpr uint32_t RETRY_DELAY_MS = 30000;
 
+#ifdef BROWSER_DEMO
+    constexpr bool SCAN_PASSIVE = false; // The network of the emulator answers only an active scan
+#else
+    constexpr bool SCAN_PASSIVE = true;
+#endif
+
     web_config::Network networkList[web_config::MAX_NETWORKS];
     size_t networkCountValue = 0;
 
@@ -41,9 +47,9 @@ namespace {
         LOG_I(tag, "state %s", home_wifi::stateName(next));
     }
 
-    // Start a passive scan; the result is polled in loop().
+    // Start a scan; the result is polled in loop().
     void startScan(void) {
-        WiFi.scanNetworks(true, false, true, 120);
+        WiFi.scanNetworks(true, false, SCAN_PASSIVE, 120);
         setState(home_wifi::State::SCANNING);
     }
 
