@@ -12,7 +12,7 @@ The heat controller, the soldering iron and the coffee are a simulation. No real
 | Thermometer | Drag the probe to the coffee, the tip or a pad. It stays in the coffee or on the tip |
 | Laptop | Use the web page of the firmware |
 | Console | Send commands to the firmware. `audio unmute` and `audio tone 880 500` play a tone of the firmware |
-| Sound | Turn on the sounds, which are off at the start |
+| Sound | Turn the sounds off or on. The browser starts them after the first click |
 
 # Build and run
 

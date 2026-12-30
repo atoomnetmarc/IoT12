@@ -70,7 +70,7 @@ function connectButtons(workbench, worker, saved) {
   toggle("xray", (on) => workbench.device.setXray(on));
   toggle("sound", (on) => workbench.sound.setOn(on));
   toggle("console-toggle", (on) => { element("console-panel").hidden = !on; });
-  for (const id of saved?.pressed ?? []) element(id).click();
+  for (const id of saved?.pressed ?? ["sound"]) element(id).click();
 
   const save = () => {
     if (!heat) return;

@@ -28,7 +28,10 @@ export class Sound {
 
   create() {
     this.context = new AudioContext();
-    addEventListener("pointerdown", () => { if (this.on) this.context.resume(); });
+    // A mouse counts from pointerdown, a finger from pointerup
+    for (const type of ["pointerdown", "pointerup", "keydown"]) {
+      addEventListener(type, () => { if (this.on) this.context.resume(); });
+    }
     this.output = this.context.createGain();
     this.output.gain.value = VOLUME;
     this.output.connect(this.context.destination);
