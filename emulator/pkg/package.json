@@ -1,0 +1,15 @@
+{
+  "name": "esp-emu",
+  "type": "module",
+  "description": "Emulator for ESP32 and ESP32-C3/C5/C6/H2/P4/S2/S3/S31 IDF binaries (RISC-V + Xtensa)",
+  "version": "1.7.0",
+  "license": "Apache-2.0",
+  "files": [
+    "esp_emu_bg.wasm",
+    "esp_emu.js"
+  ],
+  "main": "esp_emu.js",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
