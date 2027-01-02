@@ -1,0 +1,55 @@
+/* IoT12 - accent color, live values and screenshot. */
+:root {
+  --accent: #e8872b;
+  --accent-hover: #f2a05a;
+}
+
+.values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.values div {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-input);
+}
+
+.values dt {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.values dd {
+  font: 600 20px ui-monospace, "SF Mono", Consolas, monospace;
+  white-space: nowrap;
+}
+
+#handle {
+  margin-bottom: 8px;
+  color: var(--offline);
+  font-size: 13px;
+}
+
+#handle.ok {
+  color: var(--online);
+}
+
+#screenshot {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  image-rendering: pixelated;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+}

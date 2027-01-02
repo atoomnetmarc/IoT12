@@ -56,46 +56,39 @@ The MAX98357A plays tones at 16 kHz through I2S. The gain is 6, 9, 12 or 15 dB.
 
 ## Network
 
-The device connects to one of two configured WiFi networks. When no network is available it starts an access point with a captive portal. The hostname and mDNS name are `iot12-xxxxxx`, where `xxxxxx` is the last three bytes of the station MAC address.
+The device connects to the strongest of up to ten configured WiFi networks. The AP button on the touchscreen opens an access point with a captive portal. While the access point is open, the station stays connected and does not start a new scan. The default hostname and mDNS name are `iot12-xxxxxx`, where `xxxxxx` is the last three bytes of the station MAC address. A new hostname applies to mDNS at the next connection and to WiFi after a restart.
 
-The web server serves the page and these routes:
+The web page, the access point, the login and the firmware upload come from the [DevicePortal](https://github.com/atoomnetmarc/DevicePortal) library. Its documentation describes the general routes. The firmware adds these routes:
 
-| Route           | Method | Content                                                          |
-| --------------- | ------ | ---------------------------------------------------------------- |
-| `/api/status`   | GET    | WiFi state, IP, RSSI, portal state, uptime, heap                 |
-| `/api/device`   | GET    | Fixed ESP32 and heat controller data, fetched after a reboot     |
-| `/api/config`   | GET    | Configured network SSIDs, the active temperature unit and the unit list |
-| `/api/screenshot` | GET  | RGB565 screenshot of the display                                 |
-| `/api/session`  | GET    | Whether the request carries a valid session cookie               |
-| `/api/login`    | POST   | Check the AP password and set the session cookie                 |
-| `/api/logout`   | POST   | Clear the session cookie in the browser                          |
-| `/api/regenerate` | POST | Replace the AP password and rotate the session token             |
-| `/api/wifi`     | POST   | Save the network list and reconnect; requires unlock in station mode |
-| `/api/unit`     | POST   | Store the temperature unit id; no unlock required                |
-| `/api/ota`      | POST   | Upload a firmware image; requires unlock in station mode         |
-| `/api/source`   | GET    | Gzipped tar of the main processor and heat controller source     |
-| `/api/stream`   | GET    | Server-sent events with the live state                           |
+| Route             | Method | Content                                                      |
+| ----------------- | ------ | ------------------------------------------------------------ |
+| `/api/source`     | GET    | Gzipped tar of the main processor and heat controller source |
+| `/api/screenshot` | GET    | RGB565 screenshot of the display                             |
+| `/api/unit`       | GET    | The active temperature unit and the unit list                |
+| `/api/unit`       | POST   | Store the temperature unit id; no unlock required            |
 
-In portal mode the write routes are open, because the client needs the AP password to join the access point. In station mode the user unlocks the page with the AP password, and the browser receives an HttpOnly session cookie. The cookie is valid until the device reboots. Logout clears the cookie in that browser. A new AP password also creates a new session token, which locks out every other browser.
+One password protects the access point and unlocks the web page. The device generates it at the first start and shows it on the touchscreen. The web page can replace the password while the access point is closed.
 
-The live state contains:
+The firmware adds these values to the live state of DevicePortal:
 
 - Heater: tip, setpoint, NTC, duty, iron current, heater state, PID terms and gains, raw PWM values
 - Handle: handle state, the eight handle measurements, shake state
-- Network: WiFi state, SSID, IP, RSSI, portal state
-- ESP32: uptime, total uptime, boot count, reset reason, heap, die temperature
+- Network: WiFi state
+- ESP32: total uptime, boot count, reset reason, heap, die temperature
 - Heat controller: uptime, reset cause, die temperature, supply, link state, link counters
 - Unit: id, symbol and decimals of the active unit. Every temperature is in this unit.
 
-The page shows the data in cards:
+`webui/app-extra.js` and `webui/app-extra.css` add these parts to the page:
 
-| Card       | Content                                                              |
-| ---------- | -------------------------------------------------------------------- |
-| Live       | Handle state, the action to take and the measurements                |
-| Device     | Name, board, chip, uptime and heap                                   |
-| Firmware   | Version, git commit and build time                                   |
-| Network    | Network data                                                         |
-| Nerd stats | Fixed ESP32 and heat controller data, and the live counters          |
+| Part           | Content                                                      |
+| -------------- | ------------------------------------------------------------ |
+| Live           | Handle state, the action to take and the main values         |
+| Measurements   | Link state and the handle measurements                       |
+| Network        | WiFi state, SSID and RSSI                                    |
+| Temperature    | Temperature unit                                             |
+| Source         | Git commit, build time, board and the source download        |
+| Nerd stats tab | Fixed ESP32 and heat controller data, and the live counters  |
+| Display tab    | Screenshot of the touchscreen                                |
 
 ## Source download
 
@@ -103,9 +96,9 @@ The build packs the main processor and heat controller source trees into one gzi
 
 ## Nerd stats
 
-The Nerd stats card shows every counter and identity field that the two processors expose. The page fetches the fixed data from `/api/device` once. It fetches the data again when the ESP32 or the heat controller reboots, which it detects when an uptime goes backwards. The live counters arrive in the state stream.
+The Nerd stats tab shows every counter and identity field that the two processors expose. The page fetches the fixed data from `/api/device` once. It fetches the data again when the temperature unit changes and when the ESP32 or the heat controller reboots, which it detects when an uptime goes backwards. The live counters arrive in the state stream.
 
-The heat controller registers that feed the card are listed in the heat controller README. The ESP32 side uses the Arduino-ESP32 `ESP` API, `temperatureRead()` for the die temperature and the lifetime counters from NVS.
+The heat controller registers that feed the tab are listed in the heat controller README. The ESP32 side uses the Arduino-ESP32 `ESP` API, `temperatureRead()` for the die temperature and the lifetime counters from NVS.
 
 ## Temperature units
 
@@ -119,8 +112,7 @@ The main processor stores these values in NVS:
 
 - lifetime counters
 - touch calibration
-- network list
-- access point password, which also unlocks the web UI in station mode
+- hostname, network list, time settings and password, through the ConfigStore library
 - temperature unit id
 
 ## Serial CLI
@@ -133,4 +125,4 @@ The serial port runs at 115200 baud. The CLI provides system, log, heat, link, s
 pio run
 ```
 
-The build generates `include/WebContent.h` from the `webui` directory, generates `include/SourceBundle.h` from the two source trees, and generates `include/GitCommit.h` with the short git commit.
+The build generates `include/WebContent.h` from the `webui` directory with the generator of DevicePortal, generates `include/SourceBundle.h` from the two source trees, and generates `include/GitCommit.h` with the short git commit.

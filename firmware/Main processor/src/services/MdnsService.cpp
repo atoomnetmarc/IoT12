@@ -9,8 +9,8 @@
 
 #include <ESPmDNS.h>
 
-#include "DeviceName.h"
 #include "Log.h"
+#include "WebConfigStore.h"
 
 static const char *tag = "mDNS";
 
@@ -25,14 +25,14 @@ namespace mdns {
             active = false;
         }
 
-        if (!MDNS.begin(DeviceNameGet())) {
+        if (!MDNS.begin(web_config::store().hostname())) {
             LOG_E(tag, "begin failed");
             return;
         }
 
         MDNS.addService("http", "tcp", 80);
         active = true;
-        LOG_I(tag, "advertising %s.local", DeviceNameGet());
+        LOG_I(tag, "advertising %s.local", web_config::store().hostname());
     }
 
     void stop(void) {

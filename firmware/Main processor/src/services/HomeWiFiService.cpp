@@ -10,10 +10,10 @@
 #include <Arduino.h>
 #include <WiFi.h>
 
-#include "DeviceName.h"
 #include "EventLog.h"
 #include "Log.h"
 #include "MdnsService.h"
+#include "WebConfigStore.h"
 
 static const char *tag = "WiFi";
 
@@ -27,12 +27,9 @@ namespace {
     constexpr bool SCAN_PASSIVE = true;
 #endif
 
-    web_config::Network networkList[web_config::MAX_NETWORKS];
-    size_t networkCountValue = 0;
-
     home_wifi::State state = home_wifi::State::IDLE;
     bool requestPending = false;
-    bool suppressed = false;
+    bool apActive = false;
     uint32_t attemptStartMs = 0;
     uint32_t retryAtMs = 0;
     uint32_t connectCountValue = 0;
@@ -64,14 +61,15 @@ namespace {
             return;
         }
 
+        const config::ConfigStore &store = web_config::store();
         int bestSlot = -1;
         int32_t bestRssi = INT32_MIN;
 
         for (int i = 0; i < found; i++) {
             String ssid = WiFi.SSID(i);
 
-            for (size_t slot = 0; slot < networkCountValue; slot++) {
-                if (ssid == networkList[slot].ssid && WiFi.RSSI(i) > bestRssi) {
+            for (size_t slot = 0; slot < store.wifiNetworkCount(); slot++) {
+                if (ssid == store.wifiNetwork(slot).ssid && WiFi.RSSI(i) > bestRssi) {
                     bestSlot = static_cast<int>(slot);
                     bestRssi = WiFi.RSSI(i);
                 }
@@ -81,44 +79,50 @@ namespace {
         WiFi.scanDelete();
 
         if (bestSlot < 0) {
-            LOG_W(tag, "none of the %u configured networks in range", static_cast<unsigned>(networkCountValue));
+            LOG_W(tag, "none of the %u configured networks in range", static_cast<unsigned>(store.wifiNetworkCount()));
             setState(home_wifi::State::IDLE);
             retryAtMs = millis() + RETRY_DELAY_MS;
             return;
         }
 
-        LOG_I(tag, "connecting to %s, rssi %ld", networkList[bestSlot].ssid, static_cast<long>(bestRssi));
-        WiFi.begin(networkList[bestSlot].ssid, networkList[bestSlot].pass);
+        const config::WifiNetwork &network = store.wifiNetwork(bestSlot);
+        LOG_I(tag, "connecting to %s, rssi %ld", network.ssid, static_cast<long>(bestRssi));
+        WiFi.begin(network.ssid, network.pass);
         attemptStartMs = millis();
         setState(home_wifi::State::CONNECTING);
+    }
+
+    // Record a new connection and announce the device on the network.
+    void enterConnected(void) {
+        connectCountValue++;
+        setState(home_wifi::State::CONNECTED);
+        eventlog::Log.record(eventlog::WIFI_CONNECT, WiFi.RSSI());
+        LOG_I(tag, "connected to %s, ip %s, rssi %d", WiFi.SSID().c_str(), WiFi.localIP().toString().c_str(), WiFi.RSSI());
+        mdns::start();
     }
 }
 
 namespace home_wifi {
     void setup(void) {
-        networkCountValue = web_config::loadNetworks(networkList, web_config::MAX_NETWORKS);
-
         WiFi.mode(WIFI_STA);
-        WiFi.setHostname(DeviceNameGet());
+        WiFi.setHostname(web_config::store().hostname());
         WiFi.setAutoReconnect(false);
         WiFi.setSleep(false);
 
-        requestPending = networkCountValue > 0;
+        requestPending = true;
         retryAtMs = 0;
 
-        LOG_I(tag, "service started, %u network(s)", static_cast<unsigned>(networkCountValue));
+        LOG_I(tag, "service started, %u network(s)", static_cast<unsigned>(web_config::store().wifiNetworkCount()));
     }
 
     void loop(void) {
-        if (suppressed) {
-            return;
-        }
-
         uint32_t now = millis();
 
         switch (state) {
             case State::IDLE:
-                if (requestPending && networkCountValue > 0 && static_cast<int32_t>(now - retryAtMs) >= 0) {
+                if (WiFi.status() == WL_CONNECTED) {
+                    enterConnected(); // DevicePortal reconnects the station when the access point closes
+                } else if (requestPending && !apActive && web_config::store().wifiNetworkCount() > 0 && static_cast<int32_t>(now - retryAtMs) >= 0) {
                     requestPending = false;
                     startScan();
                 }
@@ -132,11 +136,7 @@ namespace home_wifi {
 
             case State::CONNECTING:
                 if (WiFi.status() == WL_CONNECTED) {
-                    connectCountValue++;
-                    setState(State::CONNECTED);
-                    eventlog::Log.record(eventlog::WIFI_CONNECT, WiFi.RSSI());
-                    LOG_I(tag, "connected to %s, ip %s, rssi %d", WiFi.SSID().c_str(), WiFi.localIP().toString().c_str(), WiFi.RSSI());
-                    mdns::start();
+                    enterConnected();
                 } else if (now - attemptStartMs >= CONNECT_TIMEOUT_MS) {
                     LOG_W(tag, "connect attempt timed out");
                     WiFi.disconnect(false);
@@ -164,12 +164,6 @@ namespace home_wifi {
         retryAtMs = 0;
     }
 
-    void reload(void) {
-        networkCountValue = web_config::loadNetworks(networkList, web_config::MAX_NETWORKS);
-        requestPending = networkCountValue > 0;
-        retryAtMs = 0;
-    }
-
     State getState(void) {
         return state;
     }
@@ -189,42 +183,9 @@ namespace home_wifi {
         }
     }
 
-    bool hasNetworks(void) {
-        return networkCountValue > 0;
-    }
-
-    size_t networkCount(void) {
-        return networkCountValue;
-    }
-
-    const web_config::Network *networks(void) {
-        return networkList;
-    }
-
-    void pause(void) {
-        suppressed = true;
-        requestPending = false;
-
-        // The responder holds the station netif, which the AP mode switch destroys.
-        mdns::stop();
-
-        if (state != State::IDLE) {
-            WiFi.disconnect(false);
-            setState(State::IDLE);
-        }
-
-        LOG_I(tag, "paused for the portal");
-    }
-
-    void resume(void) {
-        suppressed = false;
-        requestPending = true;
-        retryAtMs = 0;
-        LOG_I(tag, "resumed");
-    }
-
-    bool isSuppressed(void) {
-        return suppressed;
+    void setApActive(bool active) {
+        apActive = active;
+        request();
     }
 
     uint32_t connectCount(void) {

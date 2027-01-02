@@ -13,9 +13,9 @@
 #include <cstring>
 
 #include "CliFormat.h"
-#include "DeviceName.h"
 #include "HomeWiFiService.h"
 #include "MdnsService.h"
+#include "WebConfigStore.h"
 #include "WebServerService.h"
 
 namespace {
@@ -26,9 +26,9 @@ namespace {
         cli_format::keyText(cli, "STATE", home_wifi::stateName(home_wifi::getState()));
         cli_format::keyText(cli, "SSID", WiFi.SSID().c_str());
         cli_format::keyText(cli, "IP", WiFi.localIP().toString().c_str());
-        cli_format::keyText(cli, "HOSTNAME", DeviceNameGet());
+        cli_format::keyText(cli, "HOSTNAME", web_config::store().hostname());
         cli_format::keyInt(cli, "RSSI", WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0);
-        cli_format::keyUInt(cli, "NETWORKS", home_wifi::networkCount());
+        cli_format::keyUInt(cli, "NETWORKS", web_config::store().wifiNetworkCount());
         cli_format::keyUInt(cli, "CONNECTS", home_wifi::connectCount());
         cli_format::keyUInt(cli, "DISCONNECTS", home_wifi::disconnectCount());
     }
@@ -40,8 +40,6 @@ namespace {
         cli_format::keyText(cli, "RUNNING", web_server::running() ? "yes" : "no");
         cli_format::keyText(cli, "PORTAL", web_server::portalActive() ? "on" : "off");
         cli_format::keyUInt(cli, "PORT", 80);
-        cli_format::keyUInt(cli, "REQUESTS", web_server::requestCount());
-        cli_format::keyText(cli, "LAST_URI", web_server::lastUri());
         cli_format::keyText(cli, "MDNS", mdns::running() ? "on" : "off");
         cli_format::keyText(cli, "AP_SSID", web_server::apSsid());
         cli_format::keyText(cli, "AP_IP", web_server::apIp());
@@ -70,7 +68,6 @@ namespace {
         cli_format::keyText(cli, "WIFI", home_wifi::stateName(home_wifi::getState()));
         cli_format::keyText(cli, "IP", WiFi.localIP().toString().c_str());
         cli_format::keyText(cli, "PORTAL", web_server::portalActive() ? "on" : "off");
-        cli_format::keyUInt(cli, "REQUESTS", web_server::requestCount());
         cli_format::keyText(cli, "OTA", web_server::otaActive() ? "uploading" : "idle");
     }
 
@@ -103,7 +100,7 @@ namespace {
 namespace net_commands {
     void registerCommands(cli::SerialCli &cli) {
         cli.registerCommand({"wifi", [&cli](int argc, char **argv) { cmdWifi(cli, argc, argv); }, "station state, SSID, IP, RSSI, counters"});
-        cli.registerCommand({"web", [&cli](int argc, char **argv) { cmdWeb(cli, argc, argv); }, "server state, portal, request count, last URI"});
+        cli.registerCommand({"web", [&cli](int argc, char **argv) { cmdWeb(cli, argc, argv); }, "server state, portal, mDNS"});
         cli.registerCommand({"ota", [&cli](int argc, char **argv) { cmdOta(cli, argc, argv); }, "firmware upload state, progress, partition"});
         cli.registerCommand({"net", [&cli](int argc, char **argv) { cmdNet(cli, argc, argv); }, "combined WiFi, web and OTA summary"});
         cli.registerCommand({"ap", [&cli](int argc, char **argv) { cmdAp(cli, argc, argv); }, "AP portal state, SSID, password; ap on|off"});

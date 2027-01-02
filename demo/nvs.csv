@@ -1,3 +1,6 @@
 key,type,encoding,value
 iot12,namespace,,
-wifi_cfg,data,string,"{""networks"":[{""ssid"":""IoT12-demo"",""pass"":""""}]}"
+wifi0_ssid,data,string,IoT12-demo
+wifi0_pass,data,string,
+timezone,data,string,"CET-1CEST,M3.5.0,M10.5.0/3"
+ntp0,data,string,pool.ntp.org

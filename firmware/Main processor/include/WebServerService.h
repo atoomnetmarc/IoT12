@@ -10,22 +10,23 @@
 #include <stdint.h>
 
 /*
- * Async web server, captive portal and live state stream.
+ * The DevicePortal web server, with the routes and the live values of IoT12.
  *
- * The server runs in both STA and AP mode. The portal is started and stopped
- * only on an explicit action from the touchscreen, the page or the CLI.
+ * The server runs in both STA and AP mode. The portal, which is the config
+ * access point, is started and stopped only on an explicit action from the
+ * touchscreen, the page or the CLI.
  */
 namespace web_server {
     // Register the routes and start the server.
     void setup(void);
 
-    // Service the captive DNS, deferred portal stop and the state stream.
+    // Service DevicePortal, a change of the WiFi networks and the upload log.
     void loop(void);
 
-    // Start the AP portal; pauses the station state machine.
+    // Start the AP portal; a connected station stays connected.
     bool startPortal(void);
 
-    // Stop the AP portal; resumes the station state machine.
+    // Stop the AP portal.
     void stopPortal(void);
 
     // True while the AP portal is open.
@@ -34,17 +35,10 @@ namespace web_server {
     // True while the server is running.
     bool running(void);
 
-    // Request counter and last request URI, for the CLI.
-    uint32_t requestCount(void);
-    const char *lastUri(void);
-
     // AP identity, for the touchscreen and the CLI.
     const char *apSsid(void);
     const char *apPassword(void);
     const char *apIp(void);
-
-    // Push the full state once per second to the SSE clients.
-    void serviceStream(void);
 
     // Firmware upload state, for the CLI.
     bool otaActive(void);

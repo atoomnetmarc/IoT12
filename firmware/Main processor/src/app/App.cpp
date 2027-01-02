@@ -32,6 +32,7 @@
 #include "Ui.h"
 #include "UiCommands.h"
 #include "UnitCommands.h"
+#include "WebConfigStore.h"
 #include "WebServerService.h"
 #include "display.h"
 
@@ -90,6 +91,7 @@ void AppSetup(void) {
     }
 
     DeviceNameSetup();
+    web_config::setup();
     home_wifi::setup();
     temperature_unit::setup();
     web_server::setup();

@@ -18,7 +18,7 @@ void DeviceNameSetup(void) {
     uint8_t mac[6];
 
     esp_read_mac(mac, ESP_MAC_WIFI_STA);
-    snprintf(deviceName, sizeof(deviceName), "iot12-%02x%02x%02x", mac[3], mac[4], mac[5]);
+    snprintf(deviceName, sizeof(deviceName), "%s%02x%02x%02x", DEVICE_NAME_PREFIX, mac[3], mac[4], mac[5]);
 }
 
 const char *DeviceNameGet(void) {
