@@ -1,7 +1,7 @@
 // Keeps the demo in the localStorage of the browser, so that a visitor can continue later:
 // the settings partition (NVS) of the firmware and the state of the workbench.
 
-const NVS_KEY = "iot12-nvs";
+const NVS_KEY = "iot12-nvs-2"; // Use another number when older settings do not fit
 const STATE_KEY = "iot12-state-2"; // Use another number when an older state does not fit
 
 function load(key, decode) {
