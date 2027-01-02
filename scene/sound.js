@@ -11,27 +11,30 @@ export class Sound {
     this.context = null;
     this.on = false;
     this.nextAlarm = 0;
+    // A mouse counts from pointerdown, a finger from pointerup
+    for (const type of ["pointerdown", "pointerup", "keydown"]) addEventListener(type, () => this.start());
     this.pcmEnd = 0;
   }
 
   /** The browser allows sound only after an action of the visitor. */
   setOn(on) {
     this.on = on;
-    if (on && !this.context) this.create();
-    if (on) this.context.resume();
+    if (on) this.start();
     else this.context?.suspend();
   }
 
+  start() {
+    if (!this.on || !navigator.userActivation.hasBeenActive) return;
+    if (!this.context) this.create();
+    this.context.resume();
+  }
+
   get plays() {
-    return this.on && this.context.state === "running";
+    return this.on && this.context?.state === "running";
   }
 
   create() {
     this.context = new AudioContext();
-    // A mouse counts from pointerdown, a finger from pointerup
-    for (const type of ["pointerdown", "pointerup", "keydown"]) {
-      addEventListener(type, () => { if (this.on) this.context.resume(); });
-    }
     this.output = this.context.createGain();
     this.output.gain.value = VOLUME;
     this.output.connect(this.context.destination);

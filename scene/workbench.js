@@ -58,6 +58,7 @@ export class Workbench {
     this.inCoffee = false;
     this.workpiece = new Workpiece(this.sound);
     this.laptop = new Laptop(page);
+    this.laptop.sound = this.sound;
     this.smoke = new Smoke();
     this.thermometer = new Thermometer(this.mug);
     this.room = new Room();
@@ -91,6 +92,7 @@ export class Workbench {
     const canvas = this.renderer.domElement;
     // Before OrbitControls, so that a grabbed object stops the camera
     canvas.addEventListener("pointerdown", (event) => this.onDown(event));
+    canvas.addEventListener("mousedown", (event) => { if (this.grabbed === "laptop control") event.preventDefault(); }); // The page keeps the focus
     canvas.addEventListener("pointermove", (event) => this.onMove(event));
     canvas.addEventListener("pointerup", () => this.onUp());
     canvas.addEventListener("pointercancel", () => this.onUp());
@@ -129,8 +131,9 @@ export class Workbench {
       middle.y -= height * 0.07; // Room for the buttons
       return { target: middle.clone().addScaledVector(normal, 0.1), camera: middle.addScaledVector(normal, distance) };
     }
-    const target = new THREE.Vector3(...VIEWS[name].target);
-    const offset = new THREE.Vector3(...VIEWS[name].camera).sub(target);
+    const { target, camera } = name === "keyboard" ? this.laptop.keyboardView
+      : { target: new THREE.Vector3(...VIEWS[name].target), camera: new THREE.Vector3(...VIEWS[name].camera) };
+    const offset = camera.sub(target);
     offset.multiplyScalar(Math.max(1, DESIGN_ASPECT / this.camera.aspect));
     return { target, camera: target.clone().add(offset) };
   }
@@ -209,6 +212,7 @@ export class Workbench {
     if (isPartOf(thermometer.probe)) return { name: "probe", hit };
     if (isPartOf(iron.group)) return { name: "iron", hit };
     if (hit.object === laptop.screen) return { name: "laptop", hit };
+    if (laptop.controlOf(hit.object)) return { name: "laptop control", hit };
     if (isPartOf(device.rocker)) return { name: "switch", hit };
     if (isPartOf(device.plug)) return { name: "plug", hit };
     if (isPartOf(workpiece.battery)) return { name: "battery", hit };
@@ -227,6 +231,7 @@ export class Workbench {
     this.renderer.domElement.setPointerCapture(event.pointerId);
     this.grabbed = name;
     if (name === "screen") this.act({ press: Device.pixel(hit) });
+    if (name === "laptop control") this.laptop.press(hit.object);
     if (name === "iron") {
       this.iron.pickUp();
       this.moveIron(event);
@@ -258,6 +263,7 @@ export class Workbench {
 
   onUp() {
     if (this.grabbed === "screen") this.act({ release: true });
+    if (this.grabbed === "laptop control") this.laptop.release();
     if (this.grabbed === "iron") this.iron.release();
     if (this.grabbed === "probe") this.thermometer.release();
     this.grabbed = null;
@@ -346,6 +352,7 @@ export class Workbench {
       this.iron.updateCable(this.device.cableStart);
       this.cableReady = true;
     }
+    this.laptop.update(seconds);
     this.updateSoldering(seconds);
     this.updateCoffee(seconds);
     this.thermometer.update(seconds, this.iron.group.position, (point) => this.temperatureAt(point));

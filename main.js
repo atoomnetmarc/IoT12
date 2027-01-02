@@ -121,6 +121,8 @@ async function start() {
   if (saved) workbench.restore(saved.workbench, saved.heat);
   worker.postMessage({ firmware, version, nvs: loadNvs(), heat: saved?.heat }, [firmware]);
   workbench.start();
+  window.laptop = workbench.laptop;
+  console.info(`Another laptop? Type: laptop.style = "clam". The styles are: ${workbench.laptop.styles.join(", ")}`);
   connectButtons(workbench, worker, saved);
 }
 
