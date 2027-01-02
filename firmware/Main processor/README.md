@@ -56,7 +56,7 @@ The MAX98357A plays tones at 16 kHz through I2S. The gain is 6, 9, 12 or 15 dB.
 
 ## Network
 
-The device connects to the strongest of up to ten configured WiFi networks. The AP button on the touchscreen opens an access point with a captive portal. While the access point is open, the station stays connected and does not start a new scan. The default hostname and mDNS name are `iot12-xxxxxx`, where `xxxxxx` is the last three bytes of the station MAC address. A new hostname applies to mDNS at the next connection and to WiFi after a restart.
+The device connects to the strongest of up to ten configured WiFi networks. When no configured network answers, it scans again every 30 seconds. The AP button on the touchscreen opens an access point with a captive portal. While the access point is open, the station stays connected and does not start a new scan. The default hostname and mDNS name are `iot12-xxxxxx`, where `xxxxxx` is the last three bytes of the station MAC address. A new hostname applies to mDNS at the next connection and to WiFi after a restart.
 
 The web page, the access point, the login and the firmware upload come from the [DevicePortal](https://github.com/atoomnetmarc/DevicePortal) library. Its documentation describes the general routes. The firmware adds these routes:
 

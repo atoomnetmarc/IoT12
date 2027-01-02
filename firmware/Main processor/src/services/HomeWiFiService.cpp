@@ -28,7 +28,6 @@ namespace {
 #endif
 
     home_wifi::State state = home_wifi::State::IDLE;
-    bool requestPending = false;
     bool apActive = false;
     uint32_t attemptStartMs = 0;
     uint32_t retryAtMs = 0;
@@ -109,8 +108,7 @@ namespace home_wifi {
         WiFi.setAutoReconnect(false);
         WiFi.setSleep(false);
 
-        requestPending = true;
-        retryAtMs = 0;
+        retryAtMs = millis();
 
         LOG_I(tag, "service started, %u network(s)", static_cast<unsigned>(web_config::store().wifiNetworkCount()));
     }
@@ -122,8 +120,7 @@ namespace home_wifi {
             case State::IDLE:
                 if (WiFi.status() == WL_CONNECTED) {
                     enterConnected(); // DevicePortal reconnects the station when the access point closes
-                } else if (requestPending && !apActive && web_config::store().wifiNetworkCount() > 0 && static_cast<int32_t>(now - retryAtMs) >= 0) {
-                    requestPending = false;
+                } else if (!apActive && web_config::store().wifiNetworkCount() > 0 && static_cast<int32_t>(now - retryAtMs) >= 0) {
                     startScan();
                 }
                 break;
@@ -149,7 +146,6 @@ namespace home_wifi {
                 if (WiFi.status() != WL_CONNECTED) {
                     disconnectCountValue++;
                     setState(State::IDLE);
-                    requestPending = true;
                     retryAtMs = now + 1000;
                     eventlog::Log.record(eventlog::WIFI_DISCONNECT, static_cast<int32_t>(WiFi.status()));
                     LOG_W(tag, "disconnected, status %d", static_cast<int>(WiFi.status()));
@@ -160,8 +156,7 @@ namespace home_wifi {
     }
 
     void request(void) {
-        requestPending = true;
-        retryAtMs = 0;
+        retryAtMs = millis();
     }
 
     State getState(void) {
