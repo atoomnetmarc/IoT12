@@ -1,29 +1,32 @@
+/* Colors after the web UI of DevicePortal */
+:root { color-scheme: dark; --bg-body: #18181b; --bg-card: #202024; --bg-active: #2a2a2e; --bg-hover: #313136; --bg-input: #111113; --accent: #e8872b; --text: #e4e4e7; --text-secondary: #a1a1aa; --border: #3f3f46; --error: #f87171; }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; overflow: hidden; background: #14161a; color: #e8e6e1; font: 15px/1.45 system-ui, sans-serif; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg-body); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
 a { color: inherit; }
 
 #stage, #stage > * { position: absolute; inset: 0; overflow: hidden; }
 #stage canvas { touch-action: none; }
 
-header { position: absolute; top: 12px; left: 12px; padding: 6px 14px 8px; border-radius: 10px; background: #101216b3; pointer-events: none; text-shadow: 0 1px 6px #000a; }
+header { position: absolute; top: 12px; left: 12px; padding: 6px 14px 8px; border: 1px solid var(--border); border-top: 2px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 4px; background: color-mix(in srgb, var(--bg-card) 90%, transparent); pointer-events: none; text-shadow: 0 1px 6px #000a; }
 h1 { margin: 0; font-size: 26px; letter-spacing: 0.02em; }
+h1::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 10px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 #status { margin: 0; font-variant-numeric: tabular-nums; }
-#status.error { color: #ff8a7a; }
+#status.error { color: var(--error); }
 
-button { padding: 9px 15px; border: 1px solid #ffffff24; border-radius: 8px; background: #20242bd9; color: inherit; font: inherit; cursor: pointer; }
-button:hover { background: #333943; }
-button[aria-pressed="true"] { background: #e8872b; border-color: #e8872b; color: #17120c; }
-button:focus-visible, input:focus-visible { outline: 2px solid #ffb066; outline-offset: 2px; }
+button { padding: 9px 15px; border: 1px solid var(--border); border-radius: 4px; background: color-mix(in srgb, var(--bg-hover) 90%, transparent); color: inherit; font: inherit; cursor: pointer; }
+button:hover { background: var(--bg-active); }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #17120c; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 #views { position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: 96vw; }
-#hint { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); max-width: 90vw; margin: 0; padding: 7px 14px; border-radius: 8px; background: #101216cc; text-align: center; pointer-events: none; }
-footer { position: absolute; bottom: 10px; left: 0; right: 0; padding: 0 12px; font-size: 12px; text-align: center; color: #c9c5bc; text-shadow: 0 1px 4px #000; pointer-events: none; }
+#hint { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); max-width: 90vw; margin: 0; padding: 7px 14px; border: 1px solid var(--border); border-radius: 4px; background: color-mix(in srgb, var(--bg-card) 90%, transparent); text-align: center; pointer-events: none; }
+footer { position: absolute; bottom: 0; left: 0; right: 0; padding: 6px 12px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg-card) 90%, transparent); font-size: 12px; text-align: center; color: var(--text-secondary); pointer-events: none; }
 footer a { pointer-events: auto; }
 
-#console-panel { position: absolute; top: 16px; right: 16px; width: min(560px, calc(100vw - 32px)); padding: 10px; border: 1px solid #ffffff24; border-radius: 10px; background: #0c0e11ee; }
-#console { height: 260px; margin: 0 0 8px; overflow: auto; font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; }
+#console-panel { position: absolute; top: 16px; right: 16px; width: min(560px, calc(100vw - 32px)); padding: 10px; border: 1px solid var(--border); border-top: 2px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 4px; background: color-mix(in srgb, var(--bg-card) 95%, transparent); }
+#console { height: 260px; margin: 0 0 8px; padding: 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-input); overflow: auto; font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; }
 #command-form { display: flex; gap: 8px; }
-#command { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #ffffff24; border-radius: 8px; background: #1a1d22; color: inherit; font: inherit; }
+#command { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-input); color: inherit; font: inherit; }
 
 .browser { display: flex; flex-direction: column; width: 1200px; height: 750px; background: #1e1e1e; color: #ccc; }
 .browser-bar { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px; background: #dfe1e5; }
@@ -34,6 +37,6 @@ footer a { pointer-events: auto; }
 .browser iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 @media (max-width: 640px) {
-  footer { font-size: 10px; bottom: 6px; }
+  footer { font-size: 10px; }
   button { padding: 8px 11px; font-size: 14px; }
 }
