@@ -10,7 +10,7 @@ The heat controller, the soldering iron and the coffee are a simulation. No real
 | Soldering iron | Drag it to a pad, the wet sponge or the coffee. It stays in the coffee when you let go |
 | Practice board | Solder both ends of each resistor and connect the 9V battery. The LED of each good resistor goes on. Too much heat loosens a pad |
 | Thermometer | Drag the probe to the coffee, the tip or a pad. It stays in the coffee or on the tip |
-| Laptop | Use the web page of the firmware |
+| Laptop | Use the web page of the firmware, type on the keyboard, push the power button |
 | Console | Send commands to the firmware. `audio unmute` and `audio tone 880 500` play a tone of the firmware |
 | Sound | Turn the sounds off or on. The browser starts them after the first click |
 
@@ -46,7 +46,20 @@ The emulator is [esp-emu](https://github.com/espressif/esp-emulator) by Espressi
 
 The PlatformIO environment `demo` defines `BROWSER_DEMO`. It adapts the firmware to the emulator: an active WiFi scan, idle time in the main loop, the length of a touch read and short transfers for a screenshot.
 
-The browser keeps the settings partition (NVS) of the firmware in `localStorage`, so settings survive a page reload. It also keeps the state of the workbench: the temperatures, the heater, the coffee, the practice board, the tools and the view. The button "Reset" clears everything.
+The browser keeps the settings partition (NVS) of the firmware in `localStorage`, so settings survive a page reload. It also keeps the state of the workbench: the temperatures, the heater, the coffee, the practice board, the tools and the view. The button "Reset" clears everything, but not the choice of the laptop.
+
+## Laptop
+
+The laptop is a QuBit-V Q5, a RISC-V quantum computer that does not exist. Its power button does not change the firmware. A click on the start screen skips it.
+
+Choose another appearance in the console of the browser: `laptop.style = "clam"`. `laptop.styles` gives the names: `cyberdeck` (default), `thinkpad`, `future`, `clam` and `t14`. The browser keeps the choice, also after "Reset".
+
+| File in `www/scene/` | Purpose |
+| -------------------- | ------- |
+| `laptop.js` | Screen, power and typing |
+| `laptop-styles.js` | The appearances |
+| `laptop-boot.js` | The pictures of the start and the stop |
+| `keyboard.js` | The layouts and the moving keys |
 
 ## Heat
 
