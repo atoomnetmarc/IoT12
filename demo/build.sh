@@ -14,6 +14,8 @@ mkdir -p build
 build=$PWD/build
 
 # Firmware, with the settings from nvs.csv
+# Keep the home directory of the builder out of the firmware
+export PLATFORMIO_BUILD_FLAGS="-ffile-prefix-map=$HOME=~"
 PLATFORMIO_BUILD_DIR="$build/pio" "${PIO:-pio}" run -d "../firmware/Main processor" -e demo
 [ -d build/venv ] || python3 -m venv build/venv
 build/venv/bin/pip install --quiet "esp-idf-nvs-partition-gen==$NVS_GENERATOR_VERSION"
